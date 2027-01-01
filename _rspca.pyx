@@ -50,17 +50,11 @@ cdef class _Core:
         cdef int i = 0
         cdef double val, nrm2 = 0.0
         cdef double[::1] v = self.vecv
-        if len(x) == self.d:
-            for val in x.values():
-                v[i] = val
-                nrm2 += val * val
-                i += 1
-        else:
-            for key in self.keys:
-                val = x.get(key, 0.0)
-                v[i] = val
-                nrm2 += val * val
-                i += 1
+        for key in self.keys:
+            val = x.get(key, 0.0)
+            v[i] = val
+            nrm2 += val * val
+            i += 1
         return nrm2
 
     cpdef double score_one(self, dict x):

@@ -64,8 +64,6 @@ class RobustStreamingPCA(_BaseModel):
             self._keys = list(x.keys())
             self._d = len(self._keys)
             self._vec = np.empty(self._d, dtype=np.float64)
-        if len(x) == self._d:
-            return np.fromiter(x.values(), dtype=np.float64, count=self._d)
         v = self._vec
         get = x.get
         for i, k in enumerate(self._keys):

@@ -1,5 +1,32 @@
 import numpy as np
+import pytest
+import river_robust_pca
 from river_robust_pca import RobustStreamingPCA
+
+
+def _assert_dict_keys_are_aligned():
+    pca = RobustStreamingPCA(n_components=1, shadow_dim=1, update_every=1)
+    for _ in range(32):
+        pca.learn_one({"a": 1.0, "b": 0.0})
+
+    expected = pca.transform_one({"a": 1.0, "b": 0.0})["pc_0"]
+    reordered = pca.transform_one({"b": 0.0, "a": 1.0})["pc_0"]
+    different_key = pca.transform_one({"c": 1.0, "b": 0.0})["pc_0"]
+
+    assert reordered == pytest.approx(expected)
+    assert abs(expected) > 0.99
+    assert abs(different_key) < 1e-12
+
+
+def test_dict_keys_are_aligned_in_numpy_fallback(monkeypatch):
+    monkeypatch.setattr(river_robust_pca, "_CyCore", None)
+    _assert_dict_keys_are_aligned()
+
+
+def test_dict_keys_are_aligned_in_cython_core():
+    if river_robust_pca._CyCore is None:
+        pytest.skip("Cython extension is not built")
+    _assert_dict_keys_are_aligned()
 
 
 def test_river_dict_interface():
