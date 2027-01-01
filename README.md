@@ -11,26 +11,39 @@ pip install git+https://github.com/ruitrg/river-robust-pca.git
 ## Usage
 
 ```python
+from river import compose, preprocessing
 from river_robust_pca import RobustStreamingPCA
 
-pca = RobustStreamingPCA(n_components=5, shadow_dim=3, forgetting=0.992)
+model = compose.Pipeline(
+    preprocessing.StandardScaler(),
+    RobustStreamingPCA(n_components=8, shadow_dim=3, forgetting=0.995),
+)
 
 for x in stream:  # dict[str, float]
-    score = pca.anomaly_score_one(x)
-    pca.learn_one(x)
-    z = pca.transform_one(x)
+    score = model.score_one(x)
+    model.learn_one(x)
+    z = model.transform_one(x)
 ```
 
 NumPy interface:
 ```python
+pca = RobustStreamingPCA(n_components=5, shadow_dim=3, forgetting=0.992)
 pca.learn_many(X)
 Z = pca.transform_many(X)
 U = pca.components_  # (d, n_components)
 ```
 
-## Benchmark
+## Benchmarks
 
-1024-d real embedding domain-drift streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` norm outliers, 3 seeds). Metric: `1 - ||U^T V_true||_F^2 / k` (lower is better).
+### 1. Native River `datasets.CreditCard` (first 30,000 samples, 94 anomalies)
+
+| Model | `ROC-AUC` | Throughput |
+| :--- | :---: | :---: |
+| `StandardScaler \| OneClassSVM(nu=0.1)` | `0.7054` | `10,547 samples/s` |
+| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9297` | `7,445 samples/s` |
+| **`StandardScaler \| RobustStreamingPCA(k=8)`** | **`0.9313`** | **`13,553 samples/s`** |
+
+### 2. 1024-d Embedding Domain-Drift Streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` spikes, 3 seeds)
 
 | Stream | `GROUSE + Huber` | `PAST-RLS + Huber` | `Window-200 SVD` (`200*d` RAM) | `RobustStreamingPCA` (`8*d` RAM) |
 | :--- | :---: | :---: | :---: | :---: |

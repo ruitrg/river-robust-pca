@@ -1,9 +1,15 @@
 """Tukey-gated exponentially-forgotten Brand incremental SVD for River / NumPy streams."""
-from typing import Dict, Hashable, List, Optional, Tuple
+from typing import Dict, Hashable, List, Optional
 import numpy as np
 
+try:
+    from river.base import Transformer as _BaseTransformer
+except ImportError:
+    class _BaseTransformer:
+        pass
 
-class RobustStreamingPCA:
+
+class RobustStreamingPCA(_BaseTransformer):
     """Online O(d*r) subspace tracker immune to heavy-tailed spikes and abrupt concept drift.
 
     Compatible with River's `learn_one(dict)` / `transform_one(dict)` interface and NumPy arrays.
@@ -121,8 +127,8 @@ class RobustStreamingPCA:
         out = {f"pc_{i}": float(proj[i]) if i < len(proj) else 0.0 for i in range(self.n_components)}
         return out
 
-    def anomaly_score_one(self, x: Dict[Hashable, float]) -> float:
-        """Normalized out-of-subspace residual ||x - U U^T x|| / ||x|| in [0, 1]."""
+    def score_one(self, x: Dict[Hashable, float]) -> float:
+        """River AnomalyDetector interface: normalized out-of-subspace residual ||x - U U^T x|| / ||x|| in [0, 1]."""
         v = self._to_vec(x)
         nv = float(np.linalg.norm(v))
         if nv < 1e-12 or self._U is None or self._cur == 0:
@@ -130,6 +136,9 @@ class RobustStreamingPCA:
         U = self.components_
         res = v - U @ (U.T @ v)
         return float(np.linalg.norm(res) / nv)
+
+    def anomaly_score_one(self, x: Dict[Hashable, float]) -> float:
+        return self.score_one(x)
 
     def learn_many(self, X: np.ndarray) -> "RobustStreamingPCA":
         for row in np.asarray(X, dtype=np.float64):
