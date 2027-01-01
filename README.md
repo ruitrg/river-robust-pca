@@ -39,10 +39,9 @@ U = pca.components_  # (d, n_components)
 
 | Model | `ROC-AUC` | Throughput |
 | :--- | :---: | :---: |
-| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9007` | `17,527 samples/s` |
-| `StandardScaler \| RobustStreamingPCA(k=5)` | `0.9114` | `5,640 samples/s` |
-| `StandardScaler \| RobustStreamingPCA(k=8)` | `0.9137` | `4,854 samples/s` |
-| **`StandardScaler \| RobustStreamingPCA(k=15)`** | **`0.9170`** | **`8,753 samples/s`** |
+| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9007` | `27,690 samples/s` |
+| `StandardScaler \| RobustStreamingPCA(k=15, update_every=16)` | `0.9188` | `27,355 samples/s` |
+| **`StandardScaler \| RobustStreamingPCA(k=8, update_every=16)`** | **`0.9197`** | **`29,608 samples/s`** |
 
 ### 2. 1024-d Embedding Domain-Drift Streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` spikes, 3 seeds)
 

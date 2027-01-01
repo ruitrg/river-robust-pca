@@ -6,13 +6,13 @@ def test_river_dict_interface():
     from river import base, compose, preprocessing
     rng = np.random.default_rng(0)
     pca = RobustStreamingPCA(n_components=3, shadow_dim=2)
-    assert isinstance(pca, base.Transformer)
+    assert isinstance(pca, base.AnomalyDetector)
     pipe = compose.Pipeline(preprocessing.StandardScaler(), pca)
     for _ in range(50):
         v = rng.standard_normal(16)
         x = {f"f{i}": float(v[i]) for i in range(16)}
         pipe.learn_one(x)
-    out = pipe.transform_one({f"f{i}": 1.0 for i in range(16)})
+    out = pca.transform_one({f"f{i}": 1.0 for i in range(16)})
     score = pipe.score_one({f"f{i}": 1.0 for i in range(16)})
     assert len(out) == 3
     assert 0.0 <= score <= 1.0
