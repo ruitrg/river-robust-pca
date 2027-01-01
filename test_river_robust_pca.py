@@ -79,3 +79,11 @@ def test_rank_k_subspace_tracking():
     U = pca.components_
     err = 1.0 - float(np.sum((U.T @ Q) ** 2)) / k
     assert err < 0.02, f"Expected subspace err < 0.02, got {err:.4f}"
+
+
+def test_rejects_n_components_ge_d(monkeypatch):
+    with pytest.raises(ValueError, match="strictly less than input dimension"):
+        RobustStreamingPCA(n_components=3, shadow_dim=1).learn_one({"a": 1.0, "b": 2.0, "c": 3.0})
+    monkeypatch.setattr(river_robust_pca, "_CyCore", None)
+    with pytest.raises(ValueError, match="strictly less than input dimension"):
+        RobustStreamingPCA(n_components=3, shadow_dim=1).learn_one({"a": 1.0, "b": 2.0, "c": 3.0})

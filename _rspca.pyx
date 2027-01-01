@@ -32,7 +32,14 @@ cdef class _Core:
         self.warm = []
         self.keys = None
 
-    cdef void _init_dim(self, int d):
+    cdef int _init_dim(self, int d) except -1:
+        if d <= 0:
+            raise ValueError("Input observation must contain at least 1 feature.")
+        if self.k >= d:
+            raise ValueError(
+                f"n_components ({self.k}) must be strictly less than input dimension d ({d}) "
+                "for non-degenerate subspace residual scoring."
+            )
         self.d = d
         self.U = np.zeros((d, self.r), dtype=np.float64)
         self.Uv = self.U
@@ -41,10 +48,12 @@ cdef class _Core:
         self.bufv = self.buf
         self.vec = np.empty(d, dtype=np.float64)
         self.vecv = self.vec
+        return 0
 
-    cdef void _init_dict(self, dict x):
+    cdef int _init_dict(self, dict x) except -1:
         self.keys = list(x.keys())
         self._init_dim(len(self.keys))
+        return 0
 
     cdef inline double _load_dict(self, dict x):
         cdef int i = 0

@@ -107,6 +107,13 @@ class RobustStreamingPCA(_BaseModel):
             return self
         if self._U is None:
             d = arr.shape[0]
+            if d <= 0:
+                raise ValueError("Input observation must contain at least 1 feature.")
+            if self.n_components >= d:
+                raise ValueError(
+                    f"n_components ({self.n_components}) must be strictly less than input dimension d ({d}) "
+                    "for non-degenerate subspace residual scoring."
+                )
             self._U = np.zeros((d, self.r), dtype=np.float64)
             self._s = np.zeros(self.r, dtype=np.float64)
             self._buf = np.empty((d, self.update_every), dtype=np.float64)
