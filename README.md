@@ -56,21 +56,9 @@ Detector-only throughput (pre-scaled input, median of 3 runs):
 | `RobustStreamingPCA(k=8, b=16)` (NumPy) | `0.9197` | `4.44s` | `64,176 samples/s` |
 | **`RobustStreamingPCA(k=8, b=16)` (Cython)** | **`0.9197`** | **`3.20s`** | **`88,997 samples/s`** |
 
-### 2. River `datasets.HTTP` and `datasets.SMTP`
+### 2. River `datasets.HTTP` and `datasets.SMTP` (`d = 3`)
 
-Full-stream prequential ROC-AUC using the compiled Cython backend. Each sample is scored before it
-is learned; the positive label denotes an anomaly. River's online `StandardScaler` is used where
-shown. These are exploratory evaluations on the complete streams, not held-out test sets.
-
-The README usage configuration (`n_components=8`, `shadow_dim=3`, with `StandardScaler`) gives:
-
-| Dataset | Samples | Anomalies | ROC-AUC |
-| :--- | ---: | ---: | ---: |
-| `HTTP` | `567,498` | `2,211` | `0.3902` |
-| `SMTP` | `95,156` | `30` | `0.5327` |
-
-Results are sensitive to rank and scaling. The following diagnostic variants use `forgetting=0.995`
-and `update_every=16`; `k=1` or `k=2` uses `shadow_dim=1`.
+Full-stream prequential ROC-AUC using the compiled Cython backend (`forgetting=0.995`, `update_every=16`, `shadow_dim=1`). Both datasets have `d = 3` features; configurations with `n_components >= d` raise `ValueError` because the out-of-subspace residual is degenerate (`0.0`). These are exploratory runs on the complete streams, not held-out test sets.
 
 | Dataset | `k` | Online `StandardScaler` | ROC-AUC |
 | :--- | ---: | :---: | ---: |
@@ -83,13 +71,7 @@ and `update_every=16`; `k=1` or `k=2` uses `shadow_dim=1`.
 | `SMTP` | 2 | No | `0.8290` |
 | `SMTP` | 2 | Yes | `0.4864` |
 
-All variants above were evaluated on the same complete streams. This is an exploratory parameter
-sweep, not independent hyperparameter validation; the highest result should not be treated as an
-unbiased estimate. A configuration selected from this sweep needs evaluation on an untouched
-dataset or future period.
-
-These results do not establish generalization across River datasets; the default configuration is
-weak on both streams, and alternative settings vary substantially.
+Results on low-dimensional (`d = 3`) tabular streams vary substantially with rank and scaling and do not establish general superiority across River datasets.
 
 ### 3. 1024-d Embedding Domain-Drift Streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` spikes, 3 seeds)
 
