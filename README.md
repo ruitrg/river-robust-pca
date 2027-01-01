@@ -35,13 +35,14 @@ U = pca.components_  # (d, n_components)
 
 ## Benchmarks
 
-### 1. Native River `datasets.CreditCard` (first 30,000 samples, 94 anomalies)
+### 1. Native River `datasets.CreditCard` (full 284,807 samples, 492 anomalies)
 
 | Model | `ROC-AUC` | Throughput |
 | :--- | :---: | :---: |
-| `StandardScaler \| OneClassSVM(nu=0.1)` | `0.7054` | `10,547 samples/s` |
-| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9297` | `7,445 samples/s` |
-| **`StandardScaler \| RobustStreamingPCA(k=8)`** | **`0.9313`** | **`13,553 samples/s`** |
+| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9007` | `17,527 samples/s` |
+| `StandardScaler \| RobustStreamingPCA(k=5)` | `0.9114` | `5,640 samples/s` |
+| `StandardScaler \| RobustStreamingPCA(k=8)` | `0.9137` | `4,854 samples/s` |
+| **`StandardScaler \| RobustStreamingPCA(k=15)`** | **`0.9170`** | **`8,753 samples/s`** |
 
 ### 2. 1024-d Embedding Domain-Drift Streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` spikes, 3 seeds)
 
