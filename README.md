@@ -1,6 +1,6 @@
 # river-robust-pca
 
-Online `O(d * r)` streaming PCA (`Tukey-gated exponentially-forgotten Brand incremental SVD`) compatible with `river` (`learn_one` / `transform_one` / `anomaly_score_one`) and NumPy.
+Online `O(d * r)` streaming PCA (`Tukey-gated exponentially-forgotten Brand incremental SVD`) in Cython (with NumPy fallback), inheriting from `river.base.AnomalyDetector` (`learn_one` / `score_one` / `transform_one`).
 
 ## Install
 
@@ -16,13 +16,12 @@ from river_robust_pca import RobustStreamingPCA
 
 model = compose.Pipeline(
     preprocessing.StandardScaler(),
-    RobustStreamingPCA(n_components=8, shadow_dim=3, forgetting=0.995),
+    RobustStreamingPCA(n_components=8, shadow_dim=3, forgetting=0.995, update_every=16),
 )
 
 for x in stream:  # dict[str, float]
     score = model.score_one(x)
     model.learn_one(x)
-    z = model.transform_one(x)
 ```
 
 NumPy interface:
@@ -37,11 +36,13 @@ U = pca.components_  # (d, n_components)
 
 ### 1. Native River `datasets.CreditCard` (full 284,807 samples, 492 anomalies)
 
-| Model | `ROC-AUC` | Throughput |
-| :--- | :---: | :---: |
-| `MinMaxScaler \| HalfSpaceTrees(seed=42)` | `0.9007` | `27,690 samples/s` |
-| `StandardScaler \| RobustStreamingPCA(k=15, update_every=16)` | `0.9188` | `27,355 samples/s` |
-| **`StandardScaler \| RobustStreamingPCA(k=8, update_every=16)`** | **`0.9197`** | **`29,608 samples/s`** |
+Detector-only throughput (pre-scaled input, median of 3 runs):
+
+| Detector | `ROC-AUC` | Time | Throughput |
+| :--- | :---: | :---: | :---: |
+| `HalfSpaceTrees(seed=42)` (Cython) | `0.9007` | `5.61s` | `50,797 samples/s` |
+| `RobustStreamingPCA(k=8, b=16)` (NumPy) | `0.9197` | `4.44s` | `64,176 samples/s` |
+| **`RobustStreamingPCA(k=8, b=16)` (Cython)** | **`0.9197`** | **`3.20s`** | **`88,997 samples/s`** |
 
 ### 2. 1024-d Embedding Domain-Drift Streams (`T = 1000`, abrupt shift at `t = 500`, `k = 5`, `10%` `25x` spikes, 3 seeds)
 
